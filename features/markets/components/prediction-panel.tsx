@@ -7,6 +7,7 @@ import { placePosition } from "@/lib/api/markets-client";
 import { AnalysisApiError } from "@/lib/api/analysis-client";
 import { trackEvent } from "@/lib/analytics";
 import type { Market, MarketOutcome } from "@/lib/api/types";
+import { formatPoints } from "@/lib/format";
 
 export interface PredictionPanelProps {
   market: Market;
@@ -73,7 +74,7 @@ export function PredictionPanel({ market, onPlaced }: PredictionPanelProps) {
       <div className="flex flex-col gap-3 rounded-lg border border-success/30 bg-success/5 p-4">
         <p className="font-mono text-xs uppercase tracking-widest text-success">Prediction placed</p>
         <p className="text-sm text-foreground">
-          {placed.outcome} · {placed.stake} pts
+          {placed.outcome} · {formatPoints(placed.stake)} pts
         </p>
         <Button variant="outline" onClick={() => setPlaced(null)}>
           Predict again

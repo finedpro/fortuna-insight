@@ -10,7 +10,7 @@ const STAGE_LABELS: Record<JobStage, string> = {
   queued: "Waiting in queue",
   blockchain_processing: "Reading on-chain data",
   scoring_engine: "Calculating wallet health",
-  ai_summary_generation: "Generating evidence and AI report",
+  ai_summary_generation: "Generating evidence and report",
   completed: "Finalizing",
 };
 
@@ -47,7 +47,7 @@ export function AnalysisProgressCard({ analysisId, progress }: AnalysisProgressC
       </div>
 
       <p className={cn(typography.caption.className, "text-muted-foreground")}>
-        Checking for updates every few seconds...
+        Checking for updates every few seconds. This can take up to a minute - you can keep this page open.
       </p>
     </Card>
   );

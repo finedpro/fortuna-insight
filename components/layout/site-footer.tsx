@@ -1,18 +1,19 @@
 import Link from "next/link";
-import { Github, Twitter, Send } from "lucide-react";
+import { Github, Twitter, Send, type LucideIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/common/container";
-import { LANDING_NAV_ITEMS, SITE_CONFIG } from "@/lib/constants";
+import { FOOTER_NAV_ITEMS, FORTUNA_CHAIN, SITE_CONFIG, SOCIAL_LINKS, type SocialLinkLabel } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-const SOCIAL_LINKS = [
-  { label: "GitHub", href: "#", icon: Github },
-  { label: "Twitter", href: "#", icon: Twitter },
-  { label: "Telegram", href: "#", icon: Send },
-];
+const SOCIAL_ICONS: Record<SocialLinkLabel, LucideIcon> = {
+  GitHub: Github,
+  X: Twitter,
+  Telegram: Send,
+};
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
+  const socialLinks = SOCIAL_LINKS.filter((link) => link.href.startsWith("https://"));
 
   return (
     <footer className="border-t border-border">
@@ -31,10 +32,21 @@ export function SiteFooter() {
           <p className="font-mono text-xs text-muted-foreground">
             © {year} {SITE_CONFIG.name}. All rights reserved.
           </p>
+          <p className="font-mono text-xs text-muted-foreground">
+            Built by{" "}
+            <a
+              href={FORTUNA_CHAIN.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-sm text-foreground hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+            >
+              {FORTUNA_CHAIN.name}
+            </a>
+          </p>
         </div>
 
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
-          {LANDING_NAV_ITEMS.map((item) => (
+          {FOOTER_NAV_ITEMS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -45,18 +57,25 @@ export function SiteFooter() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          {SOCIAL_LINKS.map(({ label, href, icon: Icon }) => (
-            <Link
-              key={label}
-              href={href}
-              aria-label={label}
-              className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
-            >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          ))}
-        </div>
+        {socialLinks.length > 0 && (
+          <div className="flex items-center gap-2">
+            {socialLinks.map(({ label, href }) => {
+              const Icon = SOCIAL_ICONS[label];
+              return (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
+                >
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </a>
+              );
+            })}
+          </div>
+        )}
       </Container>
     </footer>
   );

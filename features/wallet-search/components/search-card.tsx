@@ -7,6 +7,7 @@ import { WalletInput } from "./wallet-input";
 import { AnalyzeButton } from "./analyze-button";
 import { ValidationMessage } from "./validation-message";
 import { RecentWallets } from "./recent-wallets";
+import { looksLikeEvmAddress } from "../utils/validate-wallet";
 import type { WalletSearchStatus } from "../types";
 
 const VALIDATION_MESSAGE_ID = "wallet-validation-message";
@@ -18,6 +19,9 @@ interface SearchCardProps {
   onChange: (value: string) => void;
   onSubmit: () => void;
   onDismissError: () => void;
+  recentWallets?: string[];
+  onPickWallet?: (address: string) => void;
+  onTryExample?: () => void;
 }
 
 export function SearchCard({
@@ -27,6 +31,9 @@ export function SearchCard({
   onChange,
   onSubmit,
   onDismissError,
+  recentWallets = [],
+  onPickWallet,
+  onTryExample,
 }: SearchCardProps) {
   return (
     <Card
@@ -53,7 +60,11 @@ export function SearchCard({
         {status === "invalid" && (
           <ValidationMessage
             tone="invalid"
-            message="That doesn't look like a valid wallet address."
+            message={
+              looksLikeEvmAddress(value)
+                ? "That looks like an Ethereum-style address. Fortuna Insight supports Solana wallets only for now."
+                : "That doesn't look like a valid Solana wallet address."
+            }
           />
         )}
         {status === "valid" && (
@@ -73,7 +84,19 @@ export function SearchCard({
       </div>
 
       <Divider />
-      <RecentWallets />
+      <RecentWallets wallets={recentWallets} onPick={(address) => onPickWallet?.(address)} />
+      {onTryExample && (
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <span>No wallet at hand?</span>
+          <button
+            type="button"
+            onClick={onTryExample}
+            className="rounded-sm font-medium text-gold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+          >
+            Try an example wallet
+          </button>
+        </div>
+      )}
     </Card>
   );
 }

@@ -6,10 +6,6 @@
 
 export const ROUTES = {
   home: "/",
-  features: "/#features",
-  docs: "/docs",
-  roadmap: "/roadmap",
-  pricing: "/pricing",
   dashboard: "/dashboard",
   analyses: "/analyses",
   watchlist: "/watchlist",
@@ -17,6 +13,8 @@ export const ROUTES = {
   /** @deprecated Sprint 5 Task 1 — /report now redirects to /analysis/[id]; kept only as a redirect target for old links. */
   report: "/report",
   settings: "/settings",
+  trust: "/trust",
+  privacy: "/privacy",
 } as const;
 
 /** Canonical URL for a single analysis (Sprint 5 Task 1). */

@@ -1,6 +1,7 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import DashboardPage from "../page";
+import { MY_ANALYSES_STORAGE_KEY } from "@/lib/my-analyses";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/dashboard",
@@ -19,13 +20,12 @@ function mockFetchOnce(status: number, body: unknown) {
 }
 
 describe("DashboardPage", () => {
+  beforeEach(() => localStorage.clear());
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
   it("shows the wallet search and an empty state when there are no recent analyses", async () => {
-    mockFetchOnce(200, { success: true, data: { items: [], total: 0, limit: 5, offset: 0 }, error: null, meta: {} });
-
     render(<DashboardPage />);
 
     expect(screen.getByPlaceholderText(/wallet/i)).toBeInTheDocument();
@@ -33,8 +33,6 @@ describe("DashboardPage", () => {
   });
 
   it("shows a Fortuna Markets intro card with a working CTA to /markets (launch polish - Product/UX audit)", async () => {
-    mockFetchOnce(200, { success: true, data: { items: [], total: 0, limit: 5, offset: 0 }, error: null, meta: {} });
-
     render(<DashboardPage />);
 
     expect(screen.getByText("Fortuna Markets")).toBeInTheDocument();
@@ -46,26 +44,14 @@ describe("DashboardPage", () => {
     expect(screen.queryByText(/profit/i)).not.toBeInTheDocument();
   });
 
-  it("renders real recent analyses returned by the API", async () => {
+  it("renders the analyses run in this browser, with the score the backend reports", async () => {
+    localStorage.setItem(
+      MY_ANALYSES_STORAGE_KEY,
+      JSON.stringify([{ id: "00000000-0000-4000-8000-000000000001", walletAddress: "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM", network: "solana", createdAt: "2026-01-01T00:00:00.000Z" }]),
+    );
     mockFetchOnce(200, {
       success: true,
-      data: {
-        items: [
-          {
-            id: "job-1",
-            walletAddress: "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
-            network: "solana",
-            status: "completed",
-            stage: "completed",
-            createdAt: "2026-01-01T00:00:00.000Z",
-            updatedAt: "2026-01-01T00:00:00.000Z",
-            healthScore: 91,
-          },
-        ],
-        total: 1,
-        limit: 5,
-        offset: 0,
-      },
+      data: { id: "00000000-0000-4000-8000-000000000001", status: "completed", stage: "completed", result: { success: true, healthResult: { healthScore: 91 } } },
       error: null,
       meta: {},
     });

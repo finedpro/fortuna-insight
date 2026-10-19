@@ -3,6 +3,7 @@ import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { typography } from "@/lib/design-system";
 import type { AnalysisListItem as AnalysisListItemData } from "@/lib/api/types";
+import { formatDateTime } from "@/lib/format";
 
 const STATUS_BADGE: Record<AnalysisListItemData["status"], BadgeProps["variant"]> = {
   queued: "outline",
@@ -17,10 +18,7 @@ function truncateAddress(address: string): string {
 }
 
 function formatTimestamp(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  return formatDateTime(iso);
 }
 
 export interface AnalysisListItemProps {

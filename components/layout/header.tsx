@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { NAV_ITEMS, SITE_CONFIG } from "@/lib/constants";
+import { NAV_ITEMS, SECONDARY_NAV_ITEMS, SITE_CONFIG } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 
 export function Header() {
@@ -27,9 +27,6 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" className="hidden md:inline-flex">
-            Connect
-          </Button>
           <Button
             variant="ghost"
             size="icon"
@@ -64,6 +61,13 @@ export function Header() {
               </Link>
             );
           })}
+          <div className="mt-2 flex gap-4 border-t border-border px-3 pt-3 font-mono text-xs text-muted-foreground">
+            {SECONDARY_NAV_ITEMS.map((item) => (
+              <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className="hover:text-foreground">
+                {item.label}
+              </Link>
+            ))}
+          </div>
         </nav>
       )}
     </header>

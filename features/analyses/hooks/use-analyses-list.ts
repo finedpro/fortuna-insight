@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer } from "react";
-import { listAnalyses, AnalysisApiError } from "@/lib/api/analysis-client";
+import { getAnalysis, AnalysisApiError, type AnalysisPollResult } from "@/lib/api/analysis-client";
+import { readMyAnalyses, removeMyAnalysis, type MyAnalysisRecord } from "@/lib/my-analyses";
 import type { AnalysisListItem } from "@/lib/api/types";
 
 export type AnalysesListPhase = "loading" | "loaded" | "empty" | "error";
@@ -43,11 +44,32 @@ function initialState(limit: number): AnalysesListState {
 }
 
 /**
- * Fetches one page of `GET /api/v1/analyses` (Sprint 5 Task 1). Used
- * both by the dashboard's small "Recent Analyses" list (limit 5, no
- * pagination controls shown) and the full `/analyses` history page
- * (paginated) - the only difference between those two call sites is
- * `limit` and whether the caller renders pagination controls at all.
+ * Turns one locally remembered analysis into a list row by asking the
+ * backend for its current status (the same endpoint the report page
+ * polls). `null` means the server no longer has it. Failed and cancelled
+ * analyses have no meaningful stage, so the final stage is shown.
+ */
+function toListItem(record: MyAnalysisRecord, poll: AnalysisPollResult): AnalysisListItem | null {
+  const base = { id: record.id, walletAddress: record.walletAddress, network: record.network, createdAt: record.createdAt };
+  switch (poll.kind) {
+    case "not_found":
+      return null;
+    case "completed":
+      return { ...base, status: "completed", stage: "completed", updatedAt: record.createdAt, healthScore: poll.data.result.healthResult?.healthScore ?? null };
+    case "failed":
+      return { ...base, status: "failed", stage: "completed", updatedAt: record.createdAt, healthScore: null };
+    case "cancelled":
+      return { ...base, status: "cancelled", stage: "completed", updatedAt: record.createdAt, healthScore: null };
+    case "in_progress":
+      return { ...base, status: poll.data.status, stage: poll.data.stage, updatedAt: poll.data.updatedAt, healthScore: null };
+  }
+}
+
+/**
+ * One page of the analyses run in THIS browser (see lib/my-analyses.ts),
+ * newest first. Used both by the dashboard's small "Recent Analyses" list
+ * (limit 5, no pagination controls) and the full `/analyses` page
+ * (paginated). Never lists anyone else's analyses.
  */
 export function useAnalysesList(limit: number) {
   const [state, dispatch] = useReducer(reducer, undefined, () => initialState(limit));
@@ -57,8 +79,21 @@ export function useAnalysesList(limit: number) {
       dispatch({ type: "LOADING" });
       void (async () => {
         try {
-          const result = await listAnalyses(limit, offset);
-          dispatch({ type: "LOADED", items: result.items, total: result.total, limit: result.limit, offset: result.offset });
+          const records = readMyAnalyses();
+          const page = records.slice(offset, offset + limit);
+          const polled = await Promise.all(page.map(async (record) => ({ record, poll: await getAnalysis(record.id) })));
+
+          const items: AnalysisListItem[] = [];
+          let dropped = 0;
+          for (const { record, poll } of polled) {
+            const item = toListItem(record, poll);
+            if (item) items.push(item);
+            else {
+              removeMyAnalysis(record.id);
+              dropped += 1;
+            }
+          }
+          dispatch({ type: "LOADED", items, total: records.length - dropped, limit, offset });
         } catch (err) {
           const message = err instanceof AnalysisApiError ? err.message : "An unexpected error occurred.";
           dispatch({ type: "ERROR", message });
@@ -72,5 +107,10 @@ export function useAnalysesList(limit: number) {
     load(0);
   }, [load]);
 
-  return { state, reload: () => load(state.offset), nextPage: () => load(state.offset + limit), prevPage: () => load(Math.max(0, state.offset - limit)) };
+  return {
+    state,
+    reload: () => load(state.offset),
+    nextPage: () => load(state.offset + limit),
+    prevPage: () => load(Math.max(0, state.offset - limit)),
+  };
 }

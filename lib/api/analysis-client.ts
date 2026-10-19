@@ -3,7 +3,6 @@ import type {
   JobAcceptedData,
   AnalysisStatusData,
   AnalysisCompletedData,
-  AnalysisListResponse,
 } from "./types";
 
 export class AnalysisApiError extends Error {
@@ -101,31 +100,4 @@ export async function getAnalysis(id: string): Promise<AnalysisPollResult> {
   }
 
   return { kind: "in_progress", data: body.data as AnalysisStatusData };
-}
-
-/**
- * Fetches a page of recent analyses (Sprint 5 Task 1) via
- * GET /api/v1/analyses. Throws `AnalysisApiError` on any failure -
- * unlike `getAnalysis`, there's no legitimate "terminal state" to
- * distinguish here, so every non-2xx response is a genuine error.
- */
-export async function listAnalyses(limit: number, offset: number): Promise<AnalysisListResponse> {
-  let response: Response;
-  try {
-    response = await fetch(`/api/analyses?limit=${limit}&offset=${offset}`, { cache: "no-store" });
-  } catch {
-    throw new AnalysisApiError("NETWORK_ERROR", "Could not reach Fortuna. Check your connection and try again.", 0);
-  }
-
-  const body = (await response.json()) as ApiEnvelope<AnalysisListResponse>;
-
-  if (!response.ok || !body.success || !body.data) {
-    throw new AnalysisApiError(
-      body.error?.code ?? "UNKNOWN_ERROR",
-      body.error?.message ?? `Request failed with status ${response.status}.`,
-      response.status,
-    );
-  }
-
-  return body.data;
 }

@@ -1,4 +1,4 @@
-import { Sparkles, Link2, ShieldCheck, UserCheck } from "lucide-react";
+import { BadgeCheck, Link2, ShieldCheck, UserCheck } from "lucide-react";
 
 /**
  * Soft-launch polish - "No Predictions" was accurate when this badge
@@ -11,7 +11,7 @@ import { Sparkles, Link2, ShieldCheck, UserCheck } from "lucide-react";
  * Markets alike.
  */
 const TRUST_BADGES = [
-  { label: "AI Powered", icon: Sparkles },
+  { label: "Evidence Based", icon: BadgeCheck },
   { label: "Real On-Chain Data", icon: Link2 },
   { label: "Privacy First", icon: ShieldCheck },
   { label: "You Decide", icon: UserCheck },

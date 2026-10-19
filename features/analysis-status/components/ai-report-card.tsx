@@ -20,7 +20,7 @@ export function AiReportCard({ report }: AiReportCardProps) {
   const lines = report.content.split("\n");
 
   return (
-    <DashboardCard title="AI Report">
+    <DashboardCard title="Evidence Report">
       <div className="flex flex-col gap-2">
         {lines.map((line, index) => {
           const key = `${index}-${line.slice(0, 12)}`;

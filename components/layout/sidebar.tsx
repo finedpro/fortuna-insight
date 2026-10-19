@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, History, Eye, TrendingUp, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { NAV_ITEMS, SITE_CONFIG } from "@/lib/constants";
+import { NAV_ITEMS, SECONDARY_NAV_ITEMS, SITE_CONFIG } from "@/lib/constants";
 
 const ICONS: Record<string, React.ElementType> = {
   "/dashboard": LayoutDashboard,
@@ -48,9 +48,13 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="border-t border-border p-4 font-mono text-xs text-muted-foreground">
-        v0.1.0 · foundation
-      </div>
+      <nav aria-label="Information" className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border p-4 font-mono text-xs text-muted-foreground">
+        {SECONDARY_NAV_ITEMS.map((item) => (
+          <Link key={item.href} href={item.href} className="transition-colors hover:text-foreground">
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </aside>
   );
 }

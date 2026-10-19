@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { PositionsState } from "../hooks/use-positions";
+import { formatDateTime, formatPoints } from "@/lib/format";
 
 export interface PositionListProps {
   state: PositionsState;
@@ -13,7 +14,7 @@ export interface PositionListProps {
 }
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return formatDateTime(iso);
 }
 
 /**
@@ -58,7 +59,7 @@ export function PositionList({ state, onRetry }: PositionListProps) {
           <div className="flex flex-col gap-1 min-w-0">
             <span className="truncate text-sm font-medium text-foreground">{position.marketQuestion ?? `Market ${position.marketId}`}</span>
             <span className="text-sm text-foreground">
-              {position.outcome} · {position.stake} pts
+              {position.outcome} · {formatPoints(position.stake)} pts
             </span>
             <span className="text-xs text-muted-foreground">
               Placed {formatDate(position.createdAt)}
@@ -67,7 +68,7 @@ export function PositionList({ state, onRetry }: PositionListProps) {
           </div>
           <div className="flex items-center gap-2">
             {position.status === "settled" && position.payout !== null && (
-              <span className="text-sm text-foreground">Payout: {position.payout} pts</span>
+              <span className="text-sm text-foreground">Payout: {formatPoints(position.payout)} pts</span>
             )}
             <Badge variant={position.status === "settled" ? "default" : "gold"}>{position.status}</Badge>
           </div>

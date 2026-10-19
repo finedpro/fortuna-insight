@@ -5,6 +5,10 @@ import type { AnalysisStatusState, AnalysisStatusPhase } from "../types";
 
 const POLL_INTERVAL_MS = 2500;
 
+/** Stop polling after this long. A normal analysis finishes well within it, even after a cold start; beyond it the visitor gets a clear message instead of an endless spinner. */
+export const MAX_POLL_DURATION_MS = 5 * 60 * 1000;
+export const POLL_TIMEOUT_CODE = "POLL_TIMEOUT";
+
 type Action =
   | { type: "IN_PROGRESS"; progress: AnalysisStatusState["progress"] }
   | { type: "COMPLETED"; result: AnalysisStatusState["result"] }
@@ -61,6 +65,7 @@ export function useAnalysisStatus(analysisId: string | null): AnalysisStatusStat
 
     let cancelled = false;
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const startedAt = Date.now();
 
     async function poll() {
       try {
@@ -93,9 +98,20 @@ export function useAnalysisStatus(analysisId: string | null): AnalysisStatusStat
         dispatch({ type: "ERROR", error: { code, message } });
       }
 
-      if (!cancelled) {
-        timeoutId = setTimeout(poll, POLL_INTERVAL_MS);
+      if (cancelled) return;
+
+      if (Date.now() - startedAt >= MAX_POLL_DURATION_MS) {
+        dispatch({
+          type: "ERROR",
+          error: {
+            code: POLL_TIMEOUT_CODE,
+            message: "This analysis is taking longer than expected. Refresh the page in a minute to check again.",
+          },
+        });
+        return; // stop polling
       }
+
+      timeoutId = setTimeout(poll, POLL_INTERVAL_MS);
     }
 
     void poll();

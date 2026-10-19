@@ -27,3 +27,16 @@ export const LANDING_NAV_ITEMS: NavItem[] = [
   { label: "Wallet Intelligence", href: ROUTES.dashboard },
   { label: "Markets", href: ROUTES.markets },
 ];
+
+/** Footer links: the product entry points plus the pages that explain and protect the visitor. */
+export const FOOTER_NAV_ITEMS: NavItem[] = [
+  ...LANDING_NAV_ITEMS,
+  { label: "How it works", href: ROUTES.trust },
+  { label: "Privacy", href: ROUTES.privacy },
+];
+
+/** Secondary links shown at the bottom of the app sidebar and mobile menu: pages that explain and protect the visitor. */
+export const SECONDARY_NAV_ITEMS: NavItem[] = [
+  { label: "How it works", href: ROUTES.trust },
+  { label: "Privacy", href: ROUTES.privacy },
+];

@@ -25,7 +25,7 @@ export default function WatchlistPage() {
         <PageHeading
           eyebrow="Fortuna Monitor"
           title="Watchlist"
-          description="Watch a public Solana wallet and see when it does something worth knowing about. Read-only - no private keys, no signing, ever."
+          description="Watch a public Solana wallet and see when it does something worth knowing about. Read-only - no private keys, no signing, ever. This early watchlist is shared: everyone using Fortuna Insight can see the wallets on it, so only add wallets you are comfortable sharing."
         />
 
         <WatchlistForm onAdded={reloadWatchlist} />

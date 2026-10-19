@@ -17,6 +17,7 @@ import { PredictionPanel } from "./prediction-panel";
 import { MarketEvidenceCard } from "./market-evidence-card";
 import { trackEvent } from "@/lib/analytics";
 import type { MarketSubjectType } from "@/lib/api/types";
+import { formatDateTime, formatPoints } from "@/lib/format";
 
 export interface MarketDetailProps {
   marketId: string;
@@ -31,7 +32,7 @@ const SUBJECT_TYPE_LABEL: Record<MarketSubjectType, string> = {
 };
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return formatDateTime(iso);
 }
 
 /**
@@ -140,11 +141,11 @@ export function MarketDetail({ marketId }: MarketDetailProps) {
       <div className="flex flex-col gap-3">
         <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Pool</p>
         <div className="grid gap-4 sm:grid-cols-3">
-          <MetricCard label="YES Pool" value={`${market.totalYesStake} pts`} />
-          <MetricCard label="NO Pool" value={`${market.totalNoStake} pts`} />
-          <MetricCard label="Total Pool" value={`${totalPool} pts`} description={yesPercent !== null ? `Current pool: ${yesPercent}% YES` : "No predictions yet"} />
+          <MetricCard label="YES Pool" value={`${formatPoints(market.totalYesStake)} pts`} />
+          <MetricCard label="NO Pool" value={`${formatPoints(market.totalNoStake)} pts`} />
+          <MetricCard label="Total Pool" value={`${formatPoints(totalPool)} pts`} description={yesPercent !== null ? `Current pool: ${yesPercent}% YES` : "No predictions yet"} />
         </div>
-        {balanceState.phase === "loaded" && balanceState.balance && <MetricCard label="Virtual Balance" value={`${balanceState.balance.balance} pts`} />}
+        {balanceState.phase === "loaded" && balanceState.balance && <MetricCard label="Virtual Balance" value={`${formatPoints(balanceState.balance.balance)} pts`} />}
       </div>
 
       {market.status === "OPEN" && !isPastClose && <PredictionPanel market={market} onPlaced={handlePlaced} />}
@@ -157,8 +158,8 @@ export function MarketDetail({ marketId }: MarketDetailProps) {
           <p className="text-sm text-foreground">Outcome: {market.resolvedOutcome}</p>
           {myPosition ? (
             <p className="text-sm text-foreground">
-              Your prediction: {myPosition.outcome} · {myPosition.stake} pts —{" "}
-              {myPosition.status === "settled" ? `Payout: ${myPosition.payout} pts` : "Settlement pending"}
+              Your prediction: {myPosition.outcome} · {formatPoints(myPosition.stake)} pts —{" "}
+              {myPosition.status === "settled" ? `Payout: ${formatPoints(myPosition.payout)} pts` : "Settlement pending"}
             </p>
           ) : (
             <p className="text-sm text-muted-foreground">You didn&apos;t predict on this market.</p>
