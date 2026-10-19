@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { WatchlistState } from "../hooks/use-watchlist";
+import { formatDateTime } from "@/lib/format";
 
 function truncate(address: string): string {
   return address.length > 12 ? `${address.slice(0, 6)}...${address.slice(-4)}` : address;
@@ -12,7 +13,7 @@ function truncate(address: string): string {
 
 function formatLastActivity(iso: string | null): string {
   if (!iso) return "Never checked yet";
-  return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return formatDateTime(iso);
 }
 
 export interface WatchlistTableProps {

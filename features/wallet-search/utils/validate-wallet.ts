@@ -10,6 +10,13 @@ const BASE58_ADDRESS_REGEX = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 /** Below this length we treat input as "still typing", not yet invalid. */
 export const WALLET_TYPING_THRESHOLD = 6;
 
+const EVM_ADDRESS_REGEX = /^0x[0-9a-fA-F]{40}$/;
+
+/** True for Ethereum-style (0x...) addresses, so the UI can say "Solana only" instead of a generic format error. */
+export function looksLikeEvmAddress(rawValue: string): boolean {
+  return EVM_ADDRESS_REGEX.test(rawValue.trim());
+}
+
 export type WalletValidationResult =
   { valid: true } | { valid: false; reason: "empty" | "invalid-format" };
 

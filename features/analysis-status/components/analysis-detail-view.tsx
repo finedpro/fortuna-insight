@@ -1,7 +1,7 @@
 "use client";
 
 import { PageHeading } from "@/components/ui/page-heading";
-import { useAnalysisStatus } from "@/features/analysis-status/hooks/use-analysis-status";
+import { POLL_TIMEOUT_CODE, useAnalysisStatus } from "@/features/analysis-status/hooks/use-analysis-status";
 import { AnalysisProgressCard } from "./analysis-progress-card";
 import { AnalysisErrorCard } from "./analysis-error-card";
 import { AnalysisResultView } from "./analysis-result-view";
@@ -48,7 +48,12 @@ export function AnalysisDetailView({ analysisId }: AnalysisDetailViewProps) {
         <AnalysisErrorCard kind="not_found" message={`No analysis exists with id "${analysisId}".`} />
       )}
 
-      {status.phase === "error" && <AnalysisErrorCard kind="network" message={status.error?.message} />}
+      {status.phase === "error" && (
+        <AnalysisErrorCard
+          kind={status.error?.code === POLL_TIMEOUT_CODE ? "timeout" : "network"}
+          message={status.error?.message}
+        />
+      )}
     </div>
   );
 }

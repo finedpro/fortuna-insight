@@ -4,6 +4,8 @@ import { classifyWalletInput } from "../utils/validate-wallet";
 import { postAnalyze, AnalysisApiError } from "@/lib/api/analysis-client";
 import { analysisDetailRoute } from "@/lib/constants";
 import { trackEvent } from "@/lib/analytics";
+import { addRecentWallet } from "@/lib/recent-wallets";
+import { addMyAnalysis } from "@/lib/my-analyses";
 import type { WalletSearchAction, WalletSearchState } from "../types";
 
 /**
@@ -101,6 +103,8 @@ export function useWalletSearch() {
         // which carries no identifying information.
         trackEvent("wallet_analysis_started", { network: "solana" });
 
+        addRecentWallet(address);
+        addMyAnalysis({ id: accepted.id, walletAddress: address, network: "solana" });
         dispatch({ type: "SUCCESS" });
         router.push(analysisDetailRoute(accepted.id));
       } catch (err) {

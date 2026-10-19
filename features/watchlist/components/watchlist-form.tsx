@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { addWatchedWallet } from "@/lib/api/monitor-client";
 import { AnalysisApiError } from "@/lib/api/analysis-client";
 import type { WatchRuleKey } from "@/lib/api/types";
+import { looksLikeEvmAddress, validateWalletAddress } from "@/features/wallet-search/utils/validate-wallet";
 
 const RULE_LABELS: Record<WatchRuleKey, string> = {
   tokenPurchases: "Token purchases",
@@ -31,6 +32,14 @@ export function WatchlistForm({ onAdded }: WatchlistFormProps) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!validateWalletAddress(address).valid) {
+      setError(
+        looksLikeEvmAddress(address)
+          ? "That looks like an Ethereum-style address. The watchlist supports Solana wallets only for now."
+          : "That doesn't look like a valid Solana wallet address.",
+      );
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -52,12 +61,17 @@ export function WatchlistForm({ onAdded }: WatchlistFormProps) {
         <input
           value={address}
           onChange={(e) => setAddress(e.target.value)}
+          aria-label="Solana wallet address"
+          autoComplete="off"
+          spellCheck={false}
           placeholder="Solana wallet address"
           className="h-11 flex-1 rounded-lg border border-border bg-surface px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2"
         />
         <input
           value={label}
           onChange={(e) => setLabel(e.target.value)}
+          aria-label="Name (optional)"
+          maxLength={60}
           placeholder="Name (optional)"
           className="h-11 rounded-lg border border-border bg-surface px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 sm:w-48"
         />
@@ -77,7 +91,11 @@ export function WatchlistForm({ onAdded }: WatchlistFormProps) {
         ))}
       </div>
 
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
 
       <Button type="submit" variant="gold" disabled={submitting || address.trim().length === 0}>
         {submitting ? "Adding..." : "Add to Watchlist"}

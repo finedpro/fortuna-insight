@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { MonitorEventsState } from "../hooks/use-monitor-events";
 import type { MonitorEventType } from "@/lib/api/types";
+import { formatDateTime } from "@/lib/format";
 
 const EVENT_LABELS: Record<MonitorEventType, string> = {
   tokenPurchase: "Token purchase",
@@ -67,7 +68,7 @@ export function MonitorEventsList({ state, onRetry }: MonitorEventsListProps) {
             )}
           </div>
           <span className="text-xs text-muted-foreground">
-            {new Date(event.detectedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+            {formatDateTime(event.detectedAt)}
           </span>
         </div>
       ))}

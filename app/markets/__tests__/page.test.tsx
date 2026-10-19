@@ -77,7 +77,7 @@ describe("MarketsPage", () => {
       { status: 200, body: BALANCE },
     ]);
     render(<MarketsPage />);
-    await waitFor(() => expect(screen.getByText("10000 pts")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("10,000 pts")).toBeInTheDocument());
     expect(screen.queryByText(/\$/)).not.toBeInTheDocument();
   });
 

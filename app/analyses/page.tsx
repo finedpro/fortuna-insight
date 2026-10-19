@@ -19,7 +19,7 @@ export default function AnalysesPage() {
   return (
     <PageLayout>
       <div className="flex flex-col gap-8">
-        <PageHeading eyebrow="History" title="Analyses" description="Every wallet analysis you've run, newest first." />
+        <PageHeading eyebrow="History" title="Analyses" description="Analyses you've run in this browser, newest first. Only you see this list: it is kept in this browser, not on a server." />
         <AnalysisList state={state} onRetry={reload} onPrevPage={prevPage} onNextPage={nextPage} showPagination />
       </div>
     </PageLayout>

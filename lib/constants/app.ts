@@ -5,5 +5,5 @@
 
 export const SITE_CONFIG = {
   name: "Fortuna Insight",
-  description: "AI-powered Web3 intelligence platform.",
+  description: "Evidence-based blockchain intelligence.",
 } as const;

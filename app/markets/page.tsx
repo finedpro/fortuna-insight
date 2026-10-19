@@ -10,6 +10,7 @@ import { MarketList } from "@/features/markets/components/market-list";
 import { useMarkets } from "@/features/markets/hooks/use-markets";
 import { useBalance } from "@/features/markets/hooks/use-balance";
 import { trackEvent } from "@/lib/analytics";
+import { formatPoints } from "@/lib/format";
 
 /**
  * Fortuna Markets Sprint 1 - a virtual-only prediction market list.
@@ -45,7 +46,7 @@ export default function MarketsPage() {
         />
 
         {balanceState.phase === "loaded" && balanceState.balance && (
-          <MetricCard label="Virtual Balance" value={`${balanceState.balance.balance} pts`} />
+          <MetricCard label="Virtual Balance" value={`${formatPoints(balanceState.balance.balance)} pts`} />
         )}
 
         <p className="text-xs text-muted-foreground">

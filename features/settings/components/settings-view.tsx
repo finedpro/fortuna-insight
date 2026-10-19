@@ -7,6 +7,9 @@ import { cn } from "@/lib/utils";
 import { typography } from "@/lib/design-system";
 import { peekOwnerKey, type TimeDisplay } from "@/lib/preferences";
 import { usePreferences } from "../hooks/use-preferences";
+import { useRecentWallets } from "@/features/wallet-search/hooks/use-recent-wallets";
+import { clearRecentWallets } from "@/lib/recent-wallets";
+import { clearMyAnalyses } from "@/lib/my-analyses";
 
 const caption = cn(typography.caption.className, "text-muted-foreground");
 
@@ -25,6 +28,7 @@ function useBrowserId(): string | null {
 export function SettingsView() {
   const { preferences, update, reset } = usePreferences();
   const browserId = useBrowserId();
+  const recentWallets = useRecentWallets();
 
   return (
     <div className="flex flex-col gap-6">
@@ -83,6 +87,26 @@ export function SettingsView() {
           Fortuna has no accounts yet. Your watchlist and Fortuna Markets positions are linked to a random ID stored in this browser.
           If you clear this browser&apos;s site data or switch browsers, you lose access to them. This page only shows the ID; it cannot change it.
         </p>
+        <div className="flex flex-col gap-2 border-t border-border pt-4">
+          <span className="text-sm text-foreground">Recently analyzed wallets: {recentWallets.length}</span>
+          <p className={caption}>
+            The last few wallet addresses you analyzed are remembered in this browser only, so you can pick them again quickly.
+          </p>
+          <div>
+            <Button variant="outline" onClick={clearRecentWallets} disabled={recentWallets.length === 0}>
+              Clear recent wallets
+            </Button>
+          </div>
+          <p className={caption}>
+            Your analysis history (the Analyses page) is also kept in this browser only. Clearing it does not delete the reports
+            themselves: anyone who has a report&apos;s link can still open it.
+          </p>
+          <div>
+            <Button variant="outline" onClick={clearMyAnalyses}>
+              Clear analysis history
+            </Button>
+          </div>
+        </div>
       </DashboardCard>
 
       <DashboardCard title="Privacy">

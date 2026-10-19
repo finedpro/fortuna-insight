@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { renderHook, waitFor } from "@testing-library/react";
-import { useAnalysisStatus } from "../use-analysis-status";
+import { renderHook } from "@testing-library/react";
+import { useAnalysisStatus, MAX_POLL_DURATION_MS, POLL_TIMEOUT_CODE } from "../use-analysis-status";
 
 function mockFetchSequence(responses: Array<{ status: number; body: unknown }>) {
   const fn = vi.fn();
@@ -82,5 +82,26 @@ describe("useAnalysisStatus", () => {
 
     await vi.advanceTimersByTimeAsync(10000);
     expect(fn.mock.calls.length).toBe(callsAtUnmount);
+  });
+
+  it("stops polling after the maximum wait and says the analysis is taking longer than expected", async () => {
+    const fn = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ success: true, data: { id: "job-1", status: "running", stage: "blockchain_processing", updatedAt: "t" }, error: null, meta: {} }),
+    } as Response);
+    vi.stubGlobal("fetch", fn);
+
+    const { result } = renderHook(() => useAnalysisStatus("job-1"));
+    await vi.waitFor(() => expect(result.current.phase).toBe("in_progress"));
+
+    await vi.advanceTimersByTimeAsync(MAX_POLL_DURATION_MS + 5000);
+    await vi.waitFor(() => expect(result.current.phase).toBe("error"));
+    expect(result.current.error?.code).toBe(POLL_TIMEOUT_CODE);
+    expect(result.current.error?.message).toMatch(/taking longer than expected/i);
+
+    const calls = fn.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(fn.mock.calls.length).toBe(calls);
   });
 });

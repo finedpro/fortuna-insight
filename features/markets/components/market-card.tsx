@@ -4,13 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { typography } from "@/lib/design-system";
 import type { Market } from "@/lib/api/types";
+import { formatDateTime, formatPoints } from "@/lib/format";
 
 export interface MarketCardProps {
   market: Market;
 }
 
 function formatCloses(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return formatDateTime(iso);
 }
 
 /**
@@ -23,7 +24,6 @@ function formatCloses(iso: string): string {
  * includes an AI field).
  */
 export function MarketCard({ market }: MarketCardProps) {
-  const totalPool = market.totalYesStake + market.totalNoStake;
   const yesPercent = market.impliedProbabilityYes !== null ? Math.round(market.impliedProbabilityYes * 100) : null;
 
   return (
@@ -38,10 +38,10 @@ export function MarketCard({ market }: MarketCardProps) {
 
         <div className="mt-4 flex items-center justify-between text-sm">
           <span className="text-muted-foreground">
-            YES <span className="font-mono text-foreground">{market.totalYesStake}</span> pts
+            YES <span className="font-mono text-foreground">{formatPoints(market.totalYesStake)}</span> pts
           </span>
           <span className="text-muted-foreground">
-            NO <span className="font-mono text-foreground">{market.totalNoStake}</span> pts
+            NO <span className="font-mono text-foreground">{formatPoints(market.totalNoStake)}</span> pts
           </span>
         </div>
 

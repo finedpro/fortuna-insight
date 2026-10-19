@@ -102,23 +102,45 @@ describe("WatchlistPage", () => {
     );
   });
 
+  it("rejects an invalid address before contacting the backend, with a Solana-only hint for 0x addresses", async () => {
+    const fetchMock = mockFetchQueue([
+      { status: 200, body: EMPTY_LIST },
+      { status: 200, body: EMPTY_EVENTS },
+    ]);
+
+    render(<WatchlistPage />);
+    await waitFor(() => expect(screen.getByText(/no wallets watched yet/i)).toBeInTheDocument());
+    const callsBefore = fetchMock.mock.calls.length;
+
+    await userEvent.type(screen.getByLabelText(/solana wallet address/i), "bad");
+    await userEvent.click(screen.getByRole("button", { name: /add to watchlist/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/doesn't look like a valid solana wallet address/i);
+
+    await userEvent.clear(screen.getByLabelText(/solana wallet address/i));
+    await userEvent.type(screen.getByLabelText(/solana wallet address/i), "0x52908400098527886E0F7030069857D2E4169EE7");
+    await userEvent.click(screen.getByRole("button", { name: /add to watchlist/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/ethereum-style address/i);
+
+    expect(fetchMock.mock.calls.length).toBe(callsBefore);
+  });
+
   it("shows the real backend error message when adding a wallet fails", async () => {
     mockFetchQueue([
       { status: 200, body: EMPTY_LIST },
       { status: 200, body: EMPTY_EVENTS },
       {
         status: 422,
-        body: { success: false, data: null, error: { code: "VALIDATION_FAILED", message: '"bad" is not a valid solana address.' }, meta: {} },
+        body: { success: false, data: null, error: { code: "VALIDATION_FAILED", message: "This wallet is already on the watchlist." }, meta: {} },
       },
     ]);
 
     render(<WatchlistPage />);
     await waitFor(() => expect(screen.getByText(/no wallets watched yet/i)).toBeInTheDocument());
 
-    await userEvent.type(screen.getByPlaceholderText(/solana wallet address/i), "bad");
+    await userEvent.type(screen.getByPlaceholderText(/solana wallet address/i), "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM");
     await userEvent.click(screen.getByRole("button", { name: /add to watchlist/i }));
 
-    await waitFor(() => expect(screen.getByText('"bad" is not a valid solana address.')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("This wallet is already on the watchlist.")).toBeInTheDocument());
   });
 
   it("renders watchlist API errors with a retry action", async () => {

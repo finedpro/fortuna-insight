@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { BACKEND_BASE_URL } from "@/lib/api/config";
+import { BACKEND_BASE_URL, BACKEND_UNREACHABLE_MESSAGE, backendFetch } from "@/lib/api/backend-proxy";
 
 /**
  * Server-side proxy to the real backend's GET /api/v1/analysis/{id} —
@@ -8,13 +8,13 @@ import { BACKEND_BASE_URL } from "@/lib/api/config";
  * passes straight through, not normalized to 200).
  */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<NextResponse> {
   const { id } = await params;
 
   try {
-    const upstream = await fetch(`${BACKEND_BASE_URL}/api/v1/analysis/${encodeURIComponent(id)}`, {
+    const upstream = await backendFetch(request, `${BACKEND_BASE_URL}/api/v1/analysis/${encodeURIComponent(id)}`, {
       method: "GET",
       cache: "no-store",
     });
@@ -25,7 +25,7 @@ export async function GET(
       {
         success: false,
         data: null,
-        error: { code: "NETWORK_ERROR", message: "Could not reach the Fortuna backend. Is it running?" },
+        error: { code: "NETWORK_ERROR", message: BACKEND_UNREACHABLE_MESSAGE },
         meta: { requestId: "", timestamp: new Date().toISOString() },
       },
       { status: 502 },

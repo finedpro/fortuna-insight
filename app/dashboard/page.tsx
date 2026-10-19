@@ -44,7 +44,7 @@ export default function DashboardPage() {
         <PageHeading
           eyebrow="Fortuna Insight"
           title="Blockchain Intelligence"
-          description="Analyze a Solana wallet to generate wallet health, evidence, and an AI report."
+          description="Analyze a Solana wallet to generate wallet health, evidence, and a written report."
         />
 
         <div className="flex justify-center">
