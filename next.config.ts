@@ -33,6 +33,17 @@ const CSP = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Send the default Netlify address to the custom domain so visitors and shared links always end up on fortunainsight.xyz.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "fortunainsight.netlify.app" }],
+        destination: "https://fortunainsight.xyz/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
