@@ -80,4 +80,38 @@ describe("WalletActivityCard", () => {
     render(<WalletActivityCard walletAddress="w" />);
     await waitFor(() => expect(screen.getByText(/may be missing a few/)).toBeInTheDocument());
   });
+
+  it("quietly asks again when the list is incomplete and shows the filled-in list", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      vi.mocked(fetchWalletActivity)
+        .mockResolvedValueOnce({ walletAddress: "w", items: [send], scanned: 2, incomplete: true })
+        .mockResolvedValueOnce({ walletAddress: "w", items: [swap, send], scanned: 2, incomplete: false });
+      render(<WalletActivityCard walletAddress="w" />);
+      await waitFor(() => expect(screen.getByText(/may be missing a few/)).toBeInTheDocument());
+      await vi.advanceTimersByTimeAsync(4_100);
+      await waitFor(() => expect(screen.getByText("Swapped 1.5 SOL for 225 USDC")).toBeInTheDocument());
+      expect(screen.queryByText(/may be missing a few/)).not.toBeInTheDocument();
+      expect(fetchWalletActivity).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("gives up after two quiet retries", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      vi.mocked(fetchWalletActivity).mockImplementation(async () => ({ walletAddress: "w", items: [send], scanned: 2, incomplete: true }));
+      render(<WalletActivityCard walletAddress="w" />);
+      await waitFor(() => expect(screen.getByText(/may be missing a few/)).toBeInTheDocument());
+      for (let i = 0; i < 4; i += 1) {
+        await vi.advanceTimersByTimeAsync(4_100);
+        await waitFor(() => expect(screen.getByText(/may be missing a few/)).toBeInTheDocument());
+      }
+      expect(fetchWalletActivity).toHaveBeenCalledTimes(3);
+      expect(screen.getByText(/may be missing a few/)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

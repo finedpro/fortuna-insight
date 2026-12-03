@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { DashboardCard } from "@/components/ui/dashboard-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,10 @@ import { usePreferences } from "@/features/settings/hooks/use-preferences";
 import { formatTimestamp } from "./recent-transactions-card";
 import { shortenMint } from "./token-holdings-card";
 import type { WalletActivityData, WalletActivityItem, WalletActivityKind, WalletActivityLeg } from "@/lib/api/types";
+
+/** How many times the card quietly re-asks when the list came back incomplete, and how long it waits between asks. */
+const MAX_AUTO_RETRIES = 2;
+const AUTO_RETRY_DELAY_MS = 4_000;
 
 const KIND_LABEL: Record<WalletActivityKind, string> = {
   swap: "Swap",
@@ -95,11 +99,30 @@ export function WalletActivityCard({ walletAddress }: WalletActivityCardProps) {
   const { preferences } = usePreferences();
   const [state, setState] = useState<{ status: "loading" } | { status: "error"; message: string } | { status: "done"; data: WalletActivityData }>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const autoRetries = useRef(0);
 
   const load = useCallback(() => {
+    autoRetries.current = 0;
     setState({ status: "loading" });
     setAttempt((n) => n + 1);
   }, []);
+
+  // A new wallet starts with a fresh retry budget.
+  useEffect(() => {
+    autoRetries.current = 0;
+  }, [walletAddress]);
+
+  // The public Solana node rate-limits bursts, so the first answer is often missing a few transactions.
+  // The server remembers what it already read; asking again a few seconds later fills the gaps quietly.
+  const doneData = state.status === "done" ? state.data : null;
+  useEffect(() => {
+    if (!doneData?.incomplete || autoRetries.current >= MAX_AUTO_RETRIES) return;
+    const timer = setTimeout(() => {
+      autoRetries.current += 1;
+      setAttempt((n) => n + 1);
+    }, AUTO_RETRY_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [doneData]);
 
   useEffect(() => {
     const controller = new AbortController();
