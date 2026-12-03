@@ -36,5 +36,6 @@ describe("ShareReportActions", () => {
     render(<ShareReportActions healthScore={90} />);
     fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
     await waitFor(() => expect(screen.getByRole("button", { name: /Copy failed/ })).toBeInTheDocument());
+    expect(screen.getByRole("textbox", { name: "Report link" })).toHaveValue(window.location.href);
   });
 });
