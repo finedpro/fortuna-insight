@@ -20,29 +20,68 @@ const KIND_LABEL: Record<WalletActivityKind, string> = {
   other: "Other",
 };
 
+/** The label shown on an item's badge: Bought/Sold when the direction is clear, a spam warning for unsolicited airdrops. */
+export function activityLabel(item: WalletActivityItem): string {
+  if (item.likelySpam) return "Likely spam";
+  if (item.kind === "swap" && item.side === "buy") return "Bought";
+  if (item.kind === "swap" && item.side === "sell") return "Sold";
+  return KIND_LABEL[item.kind];
+}
+
+/** 1234567.891 -> "1,234,567.891" (fraction capped at 6 digits). Works on the string so no precision is lost. */
+export function formatAmount(amount: string): string {
+  const [whole, fraction = ""] = amount.split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const trimmed = fraction.slice(0, 6).replace(/0+$/, "");
+  return trimmed ? `${grouped}.${trimmed}` : grouped;
+}
+
+/**
+ * "SOL", "USDC" (curated), "PEPE (4Hvf…i5Ab)" (name chosen by the token's creator, so the mint
+ * stays next to it), or "unknown token 4Hvf…i5Ab" when nothing is known.
+ */
+export function formatToken(leg: WalletActivityLeg): string {
+  if (!leg.mint) return leg.symbol ?? "SOL";
+  const short = shortenMint(leg.mint);
+  if (leg.verified !== false && leg.symbol) return leg.symbol;
+  if (leg.symbol) return `${leg.symbol} (${short})`;
+  return `unknown token ${short}`;
+}
+
 export function formatLeg(leg: WalletActivityLeg): string {
-  return `${leg.amount} ${leg.symbol ?? (leg.mint ? shortenMint(leg.mint) : "SOL")}`;
+  return `${formatAmount(leg.amount)} ${formatToken(leg)}`;
 }
 
 export function describeActivity(item: WalletActivityItem): string {
   const out = item.out.map(formatLeg).join(", ");
   const incoming = item.in.map(formatLeg).join(", ");
   if (item.status === "failed") return "Transaction failed";
-  if (item.kind === "swap") return `Gave ${out} · Got ${incoming}`;
-  if (item.kind === "receive") return `Received ${incoming}`;
+  if (item.kind === "swap") {
+    if (item.side === "buy") return `Bought ${incoming} for ${out}`;
+    if (item.side === "sell") return `Sold ${out} for ${incoming}`;
+    return `Swapped ${out} for ${incoming}`;
+  }
+  if (item.kind === "receive") return item.likelySpam ? `Received ${incoming} - unsolicited, likely an airdrop` : `Received ${incoming}`;
   if (item.kind === "send") return `Sent ${out}`;
   if (item.kind === "stake") return out ? `Staking · ${out} out` : incoming ? `Staking · ${incoming} back` : "Staking activity";
   return "No change in tokens or SOL (fee only or a program call)";
 }
 
 export function summarizeActivity(items: WalletActivityItem[]): string {
-  const counts: Record<WalletActivityKind, number> = { swap: 0, receive: 0, send: 0, stake: 0, other: 0 };
-  for (const item of items) counts[item.kind] += 1;
+  const counts = { buy: 0, sell: 0, swap: 0, receive: 0, send: 0, stake: 0, other: 0, spam: 0 };
+  for (const item of items) {
+    if (item.likelySpam) counts.spam += 1;
+    else if (item.kind === "swap") counts[item.side === "buy" ? "buy" : item.side === "sell" ? "sell" : "swap"] += 1;
+    else counts[item.kind] += 1;
+  }
   const parts: string[] = [];
+  if (counts.buy) parts.push(`${counts.buy} bought`);
+  if (counts.sell) parts.push(`${counts.sell} sold`);
   if (counts.swap) parts.push(`${counts.swap} swap${counts.swap === 1 ? "" : "s"}`);
   if (counts.receive) parts.push(`${counts.receive} received`);
   if (counts.send) parts.push(`${counts.send} sent`);
   if (counts.stake) parts.push(`${counts.stake} staking`);
+  if (counts.spam) parts.push(`${counts.spam} likely spam`);
   if (counts.other) parts.push(`${counts.other} other`);
   return parts.join(" · ");
 }
@@ -102,7 +141,7 @@ export function WalletActivityCard({ walletAddress }: WalletActivityCardProps) {
                 {state.data.items.map((item) => (
                   <li key={item.signature} className="flex flex-col gap-1 border-b border-border py-3 last:border-none last:pb-0">
                     <div className="flex items-center justify-between gap-3">
-                      <Badge variant={item.kind === "swap" ? "gold" : "outline"}>{KIND_LABEL[item.kind]}</Badge>
+                      <Badge variant={item.kind === "swap" && !item.likelySpam ? "gold" : "outline"}>{activityLabel(item)}</Badge>
                       <span className={cn(typography.caption.className, "text-muted-foreground")}>
                         {formatTimestamp(item.timestamp, preferences.timeDisplay)}
                       </span>
@@ -130,7 +169,7 @@ export function WalletActivityCard({ walletAddress }: WalletActivityCardProps) {
             </p>
           )}
           <p className={cn(typography.caption.className, "text-muted-foreground")}>
-            Read from the wallet&apos;s own balance changes on-chain. Swaps are inferred when something left and something arrived in one transaction; prices and profit are not calculated.
+            Read from the wallet&apos;s own balance changes on-chain. &ldquo;Bought&rdquo; and &ldquo;Sold&rdquo; are inferred when SOL, USDC or USDT was exchanged for another token. Token names are chosen by whoever created the token and can imitate real ones, so check the short address in brackets. Prices and profit are not calculated.
           </p>
         </>
       )}

@@ -152,6 +152,10 @@ export interface WalletActivityLeg {
   mint: string | null;
   /** Known symbol; null means show the shortened mint instead. */
   symbol: string | null;
+  /** Token name from on-chain metadata (chosen by the token's creator). Absent from older servers. */
+  name?: string | null;
+  /** True for SOL and the curated list (USDC, USDT, ...). False/absent: the name is creator-supplied or unknown. */
+  verified?: boolean;
   amount: string;
 }
 
@@ -162,6 +166,10 @@ export interface WalletActivityItem {
   kind: WalletActivityKind;
   out: WalletActivityLeg[];
   in: WalletActivityLeg[];
+  /** "buy"/"sell" for a swap between SOL/USDC/USDT and one other token. Absent from older servers. */
+  side?: "buy" | "sell" | null;
+  /** Receive-only transaction that looks like an unsolicited airdrop. Absent from older servers. */
+  likelySpam?: boolean;
 }
 
 export interface WalletActivityData {
