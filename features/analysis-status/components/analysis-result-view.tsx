@@ -9,6 +9,7 @@ import { ShareReportActions } from "./share-report-actions";
 import { StakingCard } from "./staking-card";
 import { RecentTransactionsCard } from "./recent-transactions-card";
 import { WalletActivityCard } from "./wallet-activity-card";
+import { FollowWalletCard } from "./follow-wallet-card";
 import { AiReportCard } from "./ai-report-card";
 import type { AnalysisCompletedData } from "@/lib/api/types";
 
@@ -52,6 +53,7 @@ export function AnalysisResultView({ data }: AnalysisResultViewProps) {
       {result.walletSnapshot && <TokenHoldingsCard snapshot={result.walletSnapshot} />}
       {result.walletSnapshot?.staking && <StakingCard staking={result.walletSnapshot.staking} />}
       {result.network === "solana" && <WalletActivityCard walletAddress={result.walletAddress} />}
+      {result.network === "solana" && <FollowWalletCard walletAddress={result.walletAddress} />}
       {result.walletSnapshot && (
         <RecentTransactionsCard snapshot={result.walletSnapshot} network={result.network} />
       )}

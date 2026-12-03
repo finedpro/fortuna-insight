@@ -426,3 +426,24 @@ export interface MarketEvidenceResponse {
   items: MarketEvidenceItem[];
   generatedAt: string;
 }
+
+/** Telegram alerts ("follow a wallet"). Mirrors the backend's notification-service result types. */
+export type NotificationTargetStatus = "pending_verification" | "active" | "revoked";
+
+export interface NotificationConnection {
+  targetId: string;
+  managementToken: string;
+  /** `https://t.me/<bot>?start=<code>`, or null when the bot's name is not known yet. */
+  deepLink: string | null;
+  expiresAt: string;
+}
+
+export interface FollowedWallet {
+  walletId: string;
+  walletAddress: string;
+}
+
+export interface NotificationStatus {
+  status: NotificationTargetStatus;
+  following: FollowedWallet[];
+}

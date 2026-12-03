@@ -37,11 +37,27 @@ export default function PrivacyPage() {
         </p>
       </InfoSection>
 
+      <InfoSection title="Telegram alerts">
+        <p>
+          If you choose &ldquo;Get Telegram alerts&rdquo; and press Start in the Fortuna bot, Fortuna stores your Telegram chat ID and the
+          wallet addresses you follow, so it can message you when those wallets move something. Followed wallets are not shown on the public
+          watchlist. Alerts are sent only to that chat.
+        </p>
+        <InfoList
+          items={[
+            "Send /stop to the bot, or press Stop following on a report, to end alerts. Stopping removes the link between your chat and that wallet.",
+            "Telegram itself sees the messages the bot sends you.",
+            "Fortuna never asks for keys or seed phrases, and alerts cannot trade or move funds.",
+          ]}
+        />
+      </InfoSection>
+
       <InfoSection title="Stored in your browser only">
         <p>These items stay in this browser&apos;s local storage and are never tied to an account. Fortuna does not set cookies.</p>
         <InfoList
           items={[
             "A random browser ID, used for Fortuna Markets and the watchlist.",
+            "If you use Telegram alerts: a connection ID and secret that let this browser manage your alerts.",
             "A random ID for anonymous usage events (see below).",
             "Your display preferences from Settings.",
             "The last few wallet addresses you analyzed, and your analysis history.",
