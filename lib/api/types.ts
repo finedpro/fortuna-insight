@@ -145,6 +145,32 @@ export interface WalletSnapshot {
   transactionCountIsExhaustive: boolean;
 }
 
+export type WalletActivityKind = "swap" | "receive" | "send" | "stake" | "other";
+
+export interface WalletActivityLeg {
+  /** SPL mint, or null for native SOL. */
+  mint: string | null;
+  /** Known symbol; null means show the shortened mint instead. */
+  symbol: string | null;
+  amount: string;
+}
+
+export interface WalletActivityItem {
+  signature: string;
+  timestamp: string | null;
+  status: "success" | "failed";
+  kind: WalletActivityKind;
+  out: WalletActivityLeg[];
+  in: WalletActivityLeg[];
+}
+
+export interface WalletActivityData {
+  walletAddress: string;
+  items: WalletActivityItem[];
+  scanned: number;
+  incomplete: boolean;
+}
+
 export interface AnalysisResultMetadata {
   startedAt: string;
   completedAt: string;

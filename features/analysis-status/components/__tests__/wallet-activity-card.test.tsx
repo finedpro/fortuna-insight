@@ -1,0 +1,61 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import { WalletActivityCard, describeActivity, summarizeActivity } from "../wallet-activity-card";
+import type { WalletActivityData, WalletActivityItem } from "@/lib/api/types";
+
+vi.mock("@/lib/api/activity-client", () => ({ fetchWalletActivity: vi.fn() }));
+import { fetchWalletActivity } from "@/lib/api/activity-client";
+
+const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+
+const swap: WalletActivityItem = {
+  signature: "sigSwap",
+  timestamp: "2026-12-01T10:30:00.000Z",
+  status: "success",
+  kind: "swap",
+  out: [{ mint: null, symbol: "SOL", amount: "1.5" }],
+  in: [{ mint: USDC, symbol: "USDC", amount: "225" }],
+};
+const send: WalletActivityItem = { signature: "sigSend", timestamp: null, status: "success", kind: "send", out: [{ mint: "5QbeUnknownMint1111111111111111111111111111", symbol: null, amount: "10" }], in: [] };
+
+describe("describeActivity / summarizeActivity", () => {
+  it("describes swap, send and failed transactions in plain words", () => {
+    expect(describeActivity(swap)).toBe("Gave 1.5 SOL · Got 225 USDC");
+    expect(describeActivity(send)).toBe("Sent 10 5Qbe…1111");
+    expect(describeActivity({ ...swap, status: "failed", kind: "other", out: [], in: [] })).toBe("Transaction failed");
+  });
+
+  it("counts kinds", () => {
+    expect(summarizeActivity([swap, swap, send])).toBe("2 swaps · 1 sent");
+  });
+});
+
+describe("WalletActivityCard", () => {
+  beforeEach(() => {
+    vi.mocked(fetchWalletActivity).mockReset();
+  });
+
+  it("shows decoded activity with a link to the explorer", async () => {
+    const data: WalletActivityData = { walletAddress: "w", items: [swap, send], scanned: 2, incomplete: false };
+    vi.mocked(fetchWalletActivity).mockResolvedValue(data);
+    render(<WalletActivityCard walletAddress="w" />);
+    expect(screen.getByText(/Reading what this wallet moved/)).toBeInTheDocument();
+    expect(await screen.findByText("Gave 1.5 SOL · Got 225 USDC")).toBeInTheDocument();
+    expect(screen.getByText("Gave 1.5 SOL · Got 225 USDC").closest("a")).toHaveAttribute("href", "https://solscan.io/tx/sigSwap");
+    expect(screen.getByText("last 2 transactions")).toBeInTheDocument();
+    expect(screen.getByText("Time unknown")).toBeInTheDocument();
+  });
+
+  it("shows an error with a retry instead of an empty card", async () => {
+    vi.mocked(fetchWalletActivity).mockRejectedValue(new Error("Fortuna's server isn't responding right now."));
+    render(<WalletActivityCard walletAddress="w" />);
+    expect(await screen.findByText(/isn't responding/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+  });
+
+  it("says when the list may be incomplete", async () => {
+    vi.mocked(fetchWalletActivity).mockResolvedValue({ walletAddress: "w", items: [send], scanned: 5, incomplete: true });
+    render(<WalletActivityCard walletAddress="w" />);
+    await waitFor(() => expect(screen.getByText(/may be missing a few/)).toBeInTheDocument());
+  });
+});
